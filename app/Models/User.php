@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use App\Models\UserMeta;
+use App\Models\Agreement;
 
 class User extends Authenticatable
 {
@@ -63,6 +64,11 @@ class User extends Authenticatable
     public function meta()
     {
         return $this->hasOne(UserMeta::class);
+    }
+
+    public function agreements()
+    {
+        return $this->hasMany(Agreement::class, 'user_id', 'id');
     }
 
 }

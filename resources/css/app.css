@@ -31,6 +31,8 @@
     --color-accent: var(--color-neutral-800);
     --color-accent-content: var(--color-neutral-800);
     --color-accent-foreground: var(--color-white);
+
+
 }
 
 @layer theme {
@@ -72,5 +74,17 @@ select:focus[data-flux-control] {
 @layer utilities {
     .force-white-text {
         color: white !important;
+    }
+
+    .h-48px {
+        height: 48px;
+    }
+
+    .h-200px {
+        height: 200px;
+    }
+
+    .h-500px {
+        height: 500px;
     }
 }

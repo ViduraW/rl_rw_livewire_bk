@@ -35,17 +35,21 @@ Volt::route('driver/{driver}/edit', 'drivers.edit-driver')
     ->middleware(['auth', 'verified'])
     ->name('drivers.edit');
 
+Volt::route('driver/{driver}/view', 'drivers.view-driver')
+    ->middleware(['auth', 'verified'])
+    ->name('drivers.view');
+
 Route::view('vehicles', 'vehicles.index')
     ->middleware(['auth', 'verified'])
     ->name('vehicles.index');
 
-Route::view('aggrements', 'aggrements.index')
+Route::view('agreements', 'aggrements.index')
     ->middleware(['auth', 'verified'])
-    ->name('aggrements.index');
+    ->name('agreements.index');
 
-Route::view('aggrement/create', 'aggrements.create')
+Route::view('agreement/create', 'aggrements.create')
     ->middleware(['auth', 'verified'])
-    ->name('aggrements.create','');
+    ->name('agreements.create');
 
 Route::view('tests', 'test')
     ->middleware(['auth', 'verified'])
