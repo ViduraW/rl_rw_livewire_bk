@@ -1,7 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Models\User;
 use Livewire\Volt\Volt;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -58,6 +61,15 @@ Route::view('tests', 'test')
 Route::view('ddr', 'aggrements.ddr-form')
     ->middleware(['auth', 'verified'])
     ->name('ddr');
+
+Route::get('/users/search', function (Request $request) {
+    Log::info('Search request received', ['search' => $request->search]);
+    return User::where('name', 'like', '%' . $request->search . '%')
+        // ->where('role', 'driver')
+        ->get(['id', 'name']);
+    })
+        ->middleware(['auth', 'verified'])
+        ->name('users.search');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
