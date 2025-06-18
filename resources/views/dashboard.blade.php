@@ -11,8 +11,8 @@
 
 
                 <x-select label="Search a User" placeholder="Select some user" option-label="name"
-                    :async-data="route('users.search')" option-value="id" wire:option-value="id"
-                    wire:model.live="driverId"
+                    :async-data="route('users.search')" option-value="id" wire:option-value="id" {{--
+                    wire:model.live="driverId" --}}
                     input-class=" border color-blue-800 dark:border-neutral-700 text-sm rounded" />
 
 

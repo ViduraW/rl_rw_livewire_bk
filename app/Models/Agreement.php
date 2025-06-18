@@ -22,4 +22,6 @@ class Agreement extends Model
     {
         return $this->belongsTo(User::class, 'created_by' , 'id');
     }
+
+    
 }

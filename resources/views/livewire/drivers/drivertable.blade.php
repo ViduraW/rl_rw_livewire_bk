@@ -62,12 +62,11 @@ new class extends Component {
                     @foreach ($drivers as $driver)
                     <tr class="hover:bg-zinc-800/5 dark:hover:bg-white/10 text-gray-900 dark:text-white cursor-pointer"
                         @click="window.location.href='{{ route('drivers.view', $driver) }}'">
-                        <td class="border-b border-gray-300 px-4 py-3 font-medium ">{{ $driver->id }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3 ">{{ $driver->name }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3 ">{{ $driver->email }}</td>
+                        <td class="border-b border-gray-300 px-4 py-3 font-medium">{{ $driver->id }}</td>
+                        <td class="border-b border-gray-300 px-4 py-3">{{ $driver->name }}</td>
+                        <td class="border-b border-gray-300 px-4 py-3">{{ $driver->email }}</td>
                         <td class="border-b border-gray-300 px-4 py-3">
-
-                            <div>
+                            <div @click.stop>
                                 <flux:dropdown>
                                     <flux:button icon="ellipsis-vertical" class="border-0" />
                                     <flux:menu>
@@ -79,7 +78,6 @@ new class extends Component {
                                     </flux:menu>
                                 </flux:dropdown>
                             </div>
-
                         </td>
                     </tr>
                     @endforeach

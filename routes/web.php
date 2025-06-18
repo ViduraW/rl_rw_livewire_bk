@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\Vehicle;
 use Livewire\Volt\Volt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -68,8 +69,43 @@ Route::get('/users/search', function (Request $request) {
         // ->where('role', 'driver')
         ->get(['id', 'name']);
     })
-        ->middleware(['auth', 'verified'])
-        ->name('users.search');
+    ->middleware(['auth', 'verified'])
+    ->name('users.search');
+
+Route::view('assignments', 'assignments.index')
+    ->middleware(['auth', 'verified'])
+    ->name('assignments.index');
+
+Volt::route('assignment/{agreement}/checkout', 'assignments.create-checkout')
+    ->middleware(['auth', 'verified'])
+    ->name('assignment.checkout');
+
+Route::view('assignment/in-out', 'assignments.in-out-vehicles')
+    ->middleware(['auth', 'verified'])
+    ->name('assignments.in-out-vehicles');
+
+Volt::route('assignment/{vehicleassignment}/checkin', 'assignments.create-checkin')
+    ->middleware(['auth', 'verified'])
+    ->name('assignment.checkin');
+
+Route::view('vehicle-reviews', 'vehicle-review.index')
+    ->middleware(['auth', 'verified'])
+    ->name('vehicle-review.index');
+
+Route::get('/vehicles/search', function (Request $request) {
+
+    // Log::info('Search request received', ['search' => $request->search]);
+    return Vehicle::where('reg_number', 'like', '%' . $request->search . '%')
+        ->get()
+        ->map(function ($vehicle) {
+            return [
+                'id' => $vehicle->id,
+                'reg_brand' => $vehicle->brand .' '. $vehicle->model . ' ' . $vehicle->reg_number,
+            ];
+        });
+    })
+    ->middleware(['auth', 'verified'])
+    ->name('vehicles.search');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');

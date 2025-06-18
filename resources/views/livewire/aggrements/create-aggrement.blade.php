@@ -627,12 +627,12 @@ new class extends Component {
 
 
                         <flux:modal name="renter_signature" class=" max-w-none !important ">
-                            <livewire:components.signature-pad wire:model.defer=" signature"
+                            <livewire:components.signature-pad wire:model.defer="signature"
                                 signatureKey="renter_signature" path="signatures" :label="__('Renter Signature')" />
                         </flux:modal>
 
                         <flux:modal name="staff_signature" class=" max-w-none !important ">
-                            <livewire:components.signature-pad wire:model.defer=" signature"
+                            <livewire:components.signature-pad wire:model.defer="signature"
                                 signatureKey="staff_signature" path="signatures" :label="__('Staff Signature')" />
                         </flux:modal>
 
@@ -676,13 +676,13 @@ new class extends Component {
                         </div>
 
                         <flux:modal name="auth_driver_signature" class=" max-w-none !important ">
-                            <livewire:components.signature-pad wire:model.defer=" signature"
+                            <livewire:components.signature-pad wire:model.defer="signature"
                                 signatureKey="auth_driver_signature" path="signatures"
                                 :label="__('Auth Driver Signature')" />
                         </flux:modal>
 
                         <flux:modal name="extra_ddr_signature" class=" max-w-none !important ">
-                            <livewire:components.signature-pad wire:model.defer=" signature"
+                            <livewire:components.signature-pad wire:model.defer="signature"
                                 signatureKey="extra_ddr_signature" path="signatures"
                                 :label="__('Extra DDR Signature')" />
                         </flux:modal>

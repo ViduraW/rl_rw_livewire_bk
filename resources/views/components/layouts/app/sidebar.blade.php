@@ -28,6 +28,17 @@
                     :current="request()->routeIs('vehicles.index')" wire:navigate>{{ __('Vehicles') }}
                 </flux:navlist.item>
 
+                <flux:navlist.item icon="clipboard" :href="route('agreements.index')"
+                    :current="request()->routeIs('agreements.index')" wire:navigate>{{ __('Agreements') }}
+                </flux:navlist.item>
+
+                <flux:navlist.group icon="clipboard" heading="Assignments" expandable>
+                    <flux:navlist.item :href="route('assignments.index')"
+                        :current="request()->routeIs('assignments.index')" wire:navigate>Available Vehicles
+                    </flux:navlist.item>
+                    {{-- <flux:navlist.item href="#" wire:navigate>In/Out </flux:navlist.item> --}}
+                </flux:navlist.group>
+
             </flux:navlist.group>
         </flux:navlist>
 

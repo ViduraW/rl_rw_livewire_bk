@@ -88,12 +88,12 @@ new class extends Component {
         <flux:button variant="danger" @click="clearPad()">Clear</flux:button>
         <flux:button variant="primary" wire:click="saveSignature">Save Signature</flux:button>
         @if(session('status'))
-            <div x-data="{ show: true }" x-show="show"
-                class="flex relative justify-between bg-green-500 p-2  rounded-lg duration-1000" x-transition.opacity>
-                <flux:heading> {{ session('status') }}</flux:heading>
+        <div x-data="{ show: true }" x-show="show"
+            class="flex relative justify-between bg-green-500 p-2  rounded-lg duration-1000" x-transition.opacity>
+            <flux:heading> {{ session('status') }}</flux:heading>
 
-                <flux:button size="sm" icon="x-mark" variant="ghost" inset @click="show = false" />
-            </div>
+            <flux:button size="sm" icon="x-mark" variant="ghost" inset @click="show = false" />
+        </div>
         @endif
     </div>
 
@@ -109,9 +109,17 @@ new class extends Component {
             init() {
                 const canvas = this.$refs.signature_canvas;
 
-                // Set custom width & height
-                canvas.width = 1280;  // Adjust as needed
-                canvas.height = 720; // Adjust as needed
+                    const isMobile = window.innerWidth <= 768;  // You can adjust the 768px threshold if needed
+
+                if (isMobile) {
+                    // If it's a mobile device, set a specific smaller size (you can adjust this as needed)
+                    canvas.width = 320;  // Example: Set width to 640px for mobile
+                    canvas.height = 180; // Example: Set height to 360px for mobile (16:9 aspect ratio)
+                } else {
+                    // If it's not a mobile device, use a larger size (you can adjust these values)
+                    canvas.width = 1280;  // Set to a larger width for desktop/tablet
+                    canvas.height = 720;  // Set to a larger height for desktop/tablet
+                }
 
                 this.signaturePadInstance = new SignaturePad(this.$refs.signature_canvas);
 

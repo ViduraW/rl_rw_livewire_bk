@@ -85,14 +85,15 @@ new class extends Component {
             <flux:input wire:model="license_expiry" :label="__('License Expiry')" type="date" />
             <flux:input wire:model="hired_date" :label="__('Hired Date')" type="date" />
             <flux:button type="submit" icon-trailing="plus-circle" spinner>Create</flux:button>
+        </div>
     </form>
     @if(session('status'))
-        <div x-data="{ show: true }"
-            x-init="setTimeout(() => { show = false; setTimeout(() => window.location.href = '{{ route('drivers.index') }}', 500); }, 3000)"
-            x-show="show" class="p-3 text-white rounded shadow transition-opacity duration-1000" x-transition.opacity
-            wire:key="{{ now() }}">
-            {{ session('status') }}
-        </div>
+    <div x-data="{ show: true }"
+        x-init="setTimeout(() => { show = false; setTimeout(() => window.location.href = '{{ route('drivers.index') }}', 500); }, 3000)"
+        x-show="show" class="p-3 text-white rounded shadow transition-opacity duration-1000" x-transition.opacity
+        wire:key="{{ now() }}">
+        {{ session('status') }}
+    </div>
     @endif
 
 </div>

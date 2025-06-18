@@ -9,7 +9,7 @@ new class extends Component {
 
     public function updatingSearch()
     {
-        //$this->resetPage();
+       // $this->resetPage();
     }
 
     public function with(): array
