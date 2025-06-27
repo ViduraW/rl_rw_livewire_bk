@@ -8,16 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class UserMeta extends Model
 {
     use HasFactory;
-    protected $fillable = [
-        'user_id',
-        'phone_number',
-        'address',
-        'license_number',
-        'license_expiry',
-        'position',
-        'hired_date',
-        'super_admin',
-    ];
+    protected $guarded = [];
 
     public function user()
     {

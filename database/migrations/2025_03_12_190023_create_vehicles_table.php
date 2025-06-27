@@ -13,15 +13,14 @@ return new class extends Migration
     {
         Schema::create('vehicles', function (Blueprint $table) {
             $table->id();
-            // $table->string('name');
-            $table->string('model');
-            $table->string('brand');
-            $table->string('chassis_number');
-            $table->string('made_year');
             $table->string('reg_number');
-            $table->string('color');
+            $table->string('brand');
+            $table->string('model');
+            $table->string('made_year');
+            $table->string('chassis_number')->nullable();
+            $table->string('color')->nullable();
             $table->string('status');
-            $table->string('type');
+            $table->string('vehicle_type')->nullable();
             $table->string('created_by');
             $table->timestamps();
         });

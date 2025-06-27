@@ -20,8 +20,11 @@ class Agreement extends Model
 
     public function createdBy()
     {
-        return $this->belongsTo(User::class, 'created_by' , 'id');
+        return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
-    
+    public function vehicleAssignment()
+    {
+        return $this->hasOne(VehicleAssignment::class);
+    }
 }

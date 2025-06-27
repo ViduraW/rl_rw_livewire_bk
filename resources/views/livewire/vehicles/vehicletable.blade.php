@@ -38,7 +38,7 @@ new class extends Component {
 
         <div class="flex justify-between items-center mb-4">
             <div class="col-span-6 sm:col-span-3 pr-4">
-                <flux:button icon="plus" variant="primary" href="">Add Vehicle</flux:button>
+                <flux:button icon="plus" variant="primary" href="{{ route('vehicles.create') }}">Add Vehicle</flux:button>
             </div>
             <div class="col-span-6 sm:col-span-3">
                 <flux:input placeholder="Search..." icon="magnifying-glass" kbd="⌘K" wire:model.live="search" />

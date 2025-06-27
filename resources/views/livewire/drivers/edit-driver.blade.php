@@ -11,7 +11,7 @@ new class extends Component {
     public string $role = 'driver'; // Default role
     public string $phone_number;
     public string $address;
-    public string $hired_date;
+    //public string $hired_date;
     public string $license_number = '';
     public string $license_expiry;
 
@@ -29,7 +29,7 @@ new class extends Component {
         $this->license_number = $driver->meta->license_number;
         $this->license_expiry = $driver->meta->license_expiry;
         // $this->position = $driver->meta->position;
-        $this->hired_date = $driver->meta->hired_date;
+    //    $this->hired_date = $driver->meta->hired_date;
 
     }
 
@@ -44,7 +44,7 @@ new class extends Component {
             // 'position' => ['nullable', 'string'],
             'license_number' => ['nullable', 'string'],
             'license_expiry' => ['nullable', 'date'],
-            'hired_date' => ['nullable', 'date'],
+         //   'hired_date' => ['nullable', 'date'],
         ];
     }
 
@@ -84,15 +84,25 @@ new class extends Component {
             <flux:input label="Address" wire:model="address" type="text" />
             <flux:input wire:model="license_number" :label="__('License Number')" type="text" />
             <flux:input wire:model="license_expiry" :label="__('License Expiry')" type="date" />
-            <flux:input label="Hired Date" wire:model="hired_date" type="date" />
+            {{-- <flux:input label="Hired Date" wire:model="hired_date" type="date" /> --}}
 
-            <flux:button type="submit" variant="primary">Update User</flux:button>
+        </div>
+        <div class="flex gap-6 mb-6 p-4 place-items-end justify-end">
+            <flux:button class="px-12 py-3 text-lg" onclick="history.back()"  end>
+                Back
+            </flux:button>
+            <flux:button class="px-12 py-3 text-lg bg-zinc-800 hover:bg-zinc-700 force-white-text" type="submit"
+                icon-trailing="arrow-path" spinner end>
+                Update Driver
+            </flux:button>
 
+        </div>
             @if (session('status'))
                 <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show"
-                    class="p-3  text-white rounded shadow transition-opacity duration-1000" x-transition.opacity
+                    class="p-3 rounded shadow transition-opacity duration-1000" x-transition.opacity
                     wire:key="{{ now() }}">
                     {{ session('status') }}
                 </div>
             @endif
-        </div>
+    </form>
+</div>

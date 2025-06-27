@@ -23,6 +23,8 @@ new class extends Component {
         $this->license_expiry = $driver->meta->license_expiry;
         // $this->position = $driver->meta->position;
         $this->hired_date = $driver->meta->hired_date;
+        $this->license_front = $driver->meta->license_front;
+        $this->license_back = $driver->meta->license_back;
 
     }
 
@@ -34,15 +36,19 @@ new class extends Component {
     <div class="relative p-6 rounded-xl border border-neutral-200 dark:border-neutral-700">
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="flex">
-
-                <img class="h-36 max-w-lg rounded-lg"
-                    src="https://www.idtemplate.to/wp-content/uploads/2024/05/Alabama-Fake-DL-front.png"
-                    alt="image description">
-                <img class="h-auto  max-w-lg rounded-lg" style="height: 150px"
-                    src="https://www.idtemplate.to/wp-content/uploads/2024/05/Alabama-Fake-DL-front.png"
-                    alt="image description">
+            <div class="flex gap-4">
+            <div>
+                <flux:avatar class="w-56 h-36 p-1">
+                    <img src="{{ route('driver-license', $driver->meta->license_front) }}" class="w-full h-full object-cover" />
+                </flux:avatar>
             </div>
+            <div>
+                <flux:avatar class="w-56 h-36 p-1">
+                    <img src="{{ route('driver-license', $driver->meta->license_back) }}" class="w-full h-full object-cover" />
+                </flux:avatar>
+            </div>
+        </div>
+
 
 
 
@@ -117,7 +123,9 @@ new class extends Component {
                     <div x-show="tab === 'overview'">
                         <flux:separator variant="subtle" text="Overview" />
                         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 w-full p-6 gap-4">
-                            <div class="w-full"><span class="font-medium pr-4">Name:</span> {{ $driver->name ?? '' }}
+                            <div class="w-full"><span class="font-medium pr-4">First Name:</span> {{ $driver->name ?? '' }}
+                            </div>
+                            <div class="w-full"><span class="font-medium pr-4">Last Name:</span> {{ $driver->last_name ?? '' }}
                             </div>
                             <div class="w-full"><span class="font-medium pr-4">Email:</span> {{ $driver->email ?? '' }}
                             </div>

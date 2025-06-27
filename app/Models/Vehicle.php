@@ -21,4 +21,14 @@ class Vehicle extends Model
     //     "type",
     //     "created_by",
     // ];
+
+    public function vehicle_assignments()
+    {
+        return $this->hasMany(VehicleAssignment::class);
+    }
+
+    public function agreements()
+    {
+        return $this->hasMany(Agreement::class);
+    }
 }

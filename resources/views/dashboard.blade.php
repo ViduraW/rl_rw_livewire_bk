@@ -5,15 +5,15 @@
                 class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
 
 
-                <x-select label="Select Status" placeholder="Select one status"
-                    :options="['Active', 'Pending', 'Stuck', 'Done']" />
+                {{-- <x-select label="Select Status" placeholder="Select one status"
+                    :options="['Active', 'Pending', 'Stuck', 'Done']" /> --}}
 
 
 
-                <x-select label="Search a User" placeholder="Select some user" option-label="name"
-                    :async-data="route('users.search')" option-value="id" wire:option-value="id" {{--
-                    wire:model.live="driverId" --}}
-                    input-class=" border color-blue-800 dark:border-neutral-700 text-sm rounded" />
+                {{-- <x-select label="Search a User" placeholder="Select some user" option-label="name"
+                    :async-data="route('users.search')" option-value="id" wire:option-value="id"
+                    wire:model.live="driverId"
+                    input-class=" border color-blue-800 dark:border-neutral-700 text-sm rounded" /> --}}
 
 
             </div>

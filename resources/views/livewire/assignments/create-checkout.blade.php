@@ -23,15 +23,15 @@ new class extends Component {
     public $condition_attachments = [];
     public $assignment;
 
-
     public function mount(Agreement $agreement)
     {
         $this->fill($agreement);
-       // dd($agreement);
-      //  $this->checkout_date = now();
+        // dd($agreement);
+        //  $this->checkout_date = now();
     }
 
-    public function set_currrent_datetime(){
+    public function set_currrent_datetime()
+    {
         $this->checkout_date = now();
     }
 
@@ -46,7 +46,7 @@ new class extends Component {
             $this->out_condition_notes = '';
         }
 
-        $this->out_condition = ($value === '1') ? 'Good' : $this->out_condition_notes;
+        $this->out_condition = $value === '1' ? 'Good' : $this->out_condition_notes;
     }
 
     public function updatedOutConditionNotes($value)
@@ -55,7 +55,6 @@ new class extends Component {
             $this->out_condition = $value;
         }
     }
-
 
     public $signatures = [
         'driver_signature' => null,
@@ -93,11 +92,11 @@ new class extends Component {
     public function submit()
     {
         info('Validating form data...');
-       // $this->validate();
+        // $this->validate();
         $condition_images_array = [];
-       foreach ($this->condition_attachments as $photo) {
-            $filename = uniqid().'.'.$photo->getClientOriginalExtension();
-            $condition_images_array[] =$photo->storeAs('condition_attachments',$filename);
+        foreach ($this->condition_attachments as $photo) {
+            $filename = uniqid() . '.' . $photo->getClientOriginalExtension();
+            $condition_images_array[] = $photo->storeAs('condition_attachments', $filename);
         }
 
         // Prepare the assignment data array
@@ -113,22 +112,20 @@ new class extends Component {
             'driver_out_signature' => $this->signatures['driver_signature'] ?? null,
             'admin_confirm_out' => Auth::id(),
             'confirm_out_signature' => $this->signatures['admin_signature'] ?? null,
-            'out_damage_images' => isset($condition_images_array) ? json_encode($condition_images_array): null,
+            'out_damage_images' => isset($condition_images_array) ? json_encode($condition_images_array) : null,
             'agreement_id' => $this->agreement->id,
         ];
 
-
         // Dump the data before inserting
-       // dd($assignmentData);
+        // dd($assignmentData);
         $assignment = VehicleAssignment::create($assignmentData);
 
         $this->assignment = $assignment;
-        dd($assignment);
+        //dd($assignment);
         info('Agreement created successfully:', $assignment->toArray());
-       // $this->dispatch('showSuccessAlert', message: 'Note created successfully!',
-      //      assignment: $this->assignment,
-      //  );
-
+        // $this->dispatch('showSuccessAlert', message: 'Note created successfully!',
+        //      assignment: $this->assignment,
+        //  );
     }
 
     public function with(): array
@@ -137,7 +134,6 @@ new class extends Component {
             'drivers' => Vehicle::where('id', 'selectedVehicle')->get(),
         ];
     }
-
 }; ?>
 
 <div>
@@ -240,20 +236,21 @@ new class extends Component {
                 </flux:select>
 
                 @if ($show_note_input)
-                <flux:textarea label="Out Condition Note" wire:model="out_condition_notes"
-                    placeholder="Enter out condition note..." />
+                    <flux:textarea label="Out Condition Note" wire:model="out_condition_notes"
+                        placeholder="Enter out condition note..." />
 
-                <flux:input type="file" wire:model="condition_attachments" label="Images" multiple />
+                    <flux:input type="file" wire:model="condition_attachments" label="Images" multiple />
 
-                @if ($condition_attachments)
-                <flux:avatar.group>
-                    @foreach ($condition_attachments as $photo )
-                    <flux:avatar class="w-24 h-24">
-                        <img src="{{ $photo->temporaryUrl() }}" class="w-full h-full object-cover rounded-full" />
-                    </flux:avatar>
-                    @endforeach
-                </flux:avatar.group>
-                @endif
+                    @if ($condition_attachments)
+                        <flux:avatar.group>
+                            @foreach ($condition_attachments as $photo)
+                                <flux:avatar class="w-24 h-24">
+                                    <img src="{{ $photo->temporaryUrl() }}"
+                                        class="w-full h-full object-cover rounded-full" />
+                                </flux:avatar>
+                            @endforeach
+                        </flux:avatar.group>
+                    @endif
 
 
                 @endif

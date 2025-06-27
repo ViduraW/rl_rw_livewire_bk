@@ -7,25 +7,24 @@ use Livewire\Attributes\On;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 new class extends Component {
-
     public $activeTab = 'agreement';
     public $agreement = null;
 
-    public ? int $vehicle_id = NULL;
-    public ? int $driver_id = NULL;
+    public ?int $vehicle_id = null;
+    public ?int $driver_id = null;
     public string $agreement_date = '';
     public string $agreement_type = 'rideagree';
     public bool $cancelled = false;
-   // public bool $uploaded = false;
+    // public bool $uploaded = false;
     public string $deposit_paid = '';
     public string $remarks = '';
-    public ? float $weekly_rental_cost = null;
+    public ?float $weekly_rental_cost = null;
     public string $rental_option = '';
     public string $minimum_term = '';
     public string $handbacknotice = '';
     public string $authorised_driver = '';
     public string $authorised_driver_license = '';
-    public ? string $date_of_first_payment = null;
+    public ?string $date_of_first_payment = null;
     public string $frequency = '';
     public string $number_of_payments = '';
     public string $stop_payment_after = '';
@@ -91,14 +90,13 @@ new class extends Component {
         info('Signature path:', $this->signatures);
     }
 
-
     public function rules()
     {
         return [
             'vehicle_id' => ['required', 'exists:vehicles,id'],
             'driver_id' => ['required', 'exists:users,id'],
             'agreement_date' => ['required', 'date'],
-           // 'agreement_type' => ['nullable', 'string'],
+            // 'agreement_type' => ['nullable', 'string'],
             'weekly_rental_cost' => ['required', 'numeric', 'min:0'],
             'rental_option' => ['required', 'string'],
             'minimum_term' => ['nullable', 'string', 'max:255'],
@@ -108,11 +106,7 @@ new class extends Component {
             'date_of_first_payment' => ['required', 'date'],
             'frequency' => ['required', 'string'],
             'number_of_payments' => ['required', 'string', 'max:255'],
-            'stop_payment_after' => [
-                'required_if:number_of_payments,stop_after',
-                'string',
-                'max:255',
-            ],
+            'stop_payment_after' => ['required_if:number_of_payments,stop_after', 'string', 'max:255'],
             'first_amount' => ['required', 'numeric', 'min:0'],
             'regular_amount' => ['required', 'numeric', 'min:0'],
             'financial_institution' => ['nullable', 'string', 'max:255'],
@@ -136,30 +130,29 @@ new class extends Component {
     }
 
     public function messages()
-        {
-            return [
-                'stop_payment_after.required_if' => 'Stop payment after is required when number of payments is Stop After.',
-                'signatures.renter_signature.required' => 'Renter signature is required.',
-                'signatures.staff_signature.required' => 'Staff signature is required.',
-            ];
-        }
-
+    {
+        return [
+            'stop_payment_after.required_if' => 'Stop payment after is required when number of payments is Stop After.',
+            'signatures.renter_signature.required' => 'Renter signature is required.',
+            'signatures.staff_signature.required' => 'Staff signature is required.',
+        ];
+    }
 
     public function onChangeRentalOption($agreementType)
     {
         info('Setting weekly rental cost for agreement type: ' . (string) $agreementType);
         if ($agreementType === 'shortfixedterm700kms') {
-            $this->minimum_term = "42 days";
-            $this->handbacknotice = "7 days";
+            $this->minimum_term = '42 days';
+            $this->handbacknotice = '7 days';
         } elseif ($agreementType === 'shortfixedterm1050kms') {
-            $this->minimum_term = "42 days";
-            $this->handbacknotice = "14 days";
+            $this->minimum_term = '42 days';
+            $this->handbacknotice = '14 days';
         } elseif ($agreementType === 'longfixedterm') {
-            $this->minimum_term = "100 days";
-            $this->handbacknotice = "14 days";
+            $this->minimum_term = '100 days';
+            $this->handbacknotice = '14 days';
         } elseif ($agreementType === 'dailyterm') {
-            $this->minimum_term = "7 days";
-            $this->handbacknotice = "7 days";
+            $this->minimum_term = '7 days';
+            $this->handbacknotice = '7 days';
         }
     }
 
@@ -168,7 +161,7 @@ new class extends Component {
     #[On('vehicleSelected')]
     public function vehicleSelected($vehicleId)
     {
-        info(   'Get Vehicle : ' . $vehicleId);
+        info('Get Vehicle : ' . $vehicleId);
         $this->vehicle_id = $vehicleId;
     }
 
@@ -177,7 +170,7 @@ new class extends Component {
     #[On('driverSelected')]
     public function driverSelected($driverId)
     {
-        info(   'Get Driver: ' . $driverId);
+        info('Get Driver: ' . $driverId);
         $this->driver_id = $driverId;
     }
 
@@ -188,7 +181,6 @@ new class extends Component {
         $this->reset();
         $this->resetChildComponents();
         $this->activeTab = 'agreement';
-
     }
 
     public function resetChildComponents()
@@ -218,7 +210,7 @@ new class extends Component {
             'weekly_rental_cost' => $this->weekly_rental_cost,
             'minimum_term' => $this->minimum_term,
             'handbacknotice' => $this->handbacknotice,
-           'deposit_paid' => $this->deposit_paid,
+            'deposit_paid' => $this->deposit_paid,
             'remarks' => $this->remarks,
             'authorised_driver' => $this->authorised_driver,
             'authorised_driver_license' => $this->authorised_driver_license,
@@ -253,58 +245,58 @@ new class extends Component {
         ]);
         $this->agreement = $agreement;
         info('Agreement created successfully:', $agreement->toArray());
-        $this->dispatch('showSuccessAlert', message: 'Note created successfully!',
-            agreement: $this->agreement,
-        );
+        $this->dispatch('showSuccessAlert', message: 'Agreement created successfully!', agreement: $this->agreement);
     }
-
 
     public function mount()
     {
         $this->agreement_date = now()->format('Y-m-d');
     }
 
-  //  #[On('generateAgreement')]
+    //  #[On('generateAgreement')]
     public function GenerateAgreement()
     {
         info('Generating agreement for:', $this->agreement->toArray());
         //$this->dispatch('alertClosed');
     }
 
-   // #[On('generateAgreement')]
-    public function exportPDF() {
+    // #[On('generateAgreement')]
+    public function exportPDF()
+    {
         //$this->agreementPDF();
         //$this->ddrPDF();
     }
 
-   #[On('generateAgreement')]
-    public function agreementPDF(){
-        $data=[
-            'agreement'=>$this->agreement,
+    #[On('generateAgreement')]
+    public function agreementPDF()
+    {
+        $data = [
+            'agreement' => $this->agreement,
         ];
 
-        $pdf=Pdf::loadView('aggrements.agreement-form',$data);
+        $pdf = Pdf::loadView('aggrements.agreement-form', $data);
 
-        return response()->streamDownload(function() use($pdf){
+        return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
-        },'ContractCN'.$this->agreement->id. 'DID'.$this->agreement->user_id .'.pdf');
+        }, 'ContractCN' . $this->agreement->id . 'DID' . $this->agreement->user_id . '.pdf');
     }
 
     #[On('generateDDR')]
-    public function agreementDDRPDF(){
-        $data=[
-            'agreement'=>$this->agreement,
+    public function agreementDDRPDF()
+    {
+        $data = [
+            'agreement' => $this->agreement,
         ];
 
         info('Generating DDR for:', $this->agreement->toArray());
-        $pdf=Pdf::loadView('aggrements.ddr-form',$data);
+        $pdf = Pdf::loadView('aggrements.ddr-form', $data);
 
-        return response()->streamDownload(function() use($pdf){
+        return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
-        },'DdrCN'.$this->agreement->id. 'DID'.$this->agreement->user_id .'.pdf');
+        }, 'DdrCN' . $this->agreement->id . 'DID' . $this->agreement->user_id . '.pdf');
     }
 
-   // #[On('generateAgreement')]
+    // #[On('generateAgreement')]
     public function generateAndReturnUrls()
     {
         $data = ['agreement' => $this->agreement];
@@ -326,8 +318,6 @@ new class extends Component {
             'ddrUrl' => asset('storage/' . $file2Path),
         ]);
     }
-
-
 }; ?>
 
 
@@ -352,7 +342,8 @@ new class extends Component {
         <li class="w-full">
 
             <button @click="tab = 'agreement'"
-                :class="tab === 'agreement' ? 'text-white bg-zinc-800 rounded-lg hover:bg-zinc-700' : 'bg-white hover:bg-gray-50'"
+                :class="tab === 'agreement' ? 'text-white bg-zinc-800 rounded-lg hover:bg-zinc-700' :
+                    'bg-white hover:bg-gray-50'"
                 class="inline-block w-full p-4 border border-gray-200 rounded-s-lg focus:outline-none ">Agreement</button>
 
         </li>
@@ -363,7 +354,8 @@ new class extends Component {
         </li>
         <li class="w-full">
             <button @click="tab = 'checklist'"
-                :class="tab === 'checklist' ? 'text-white bg-zinc-800 rounded-lg hover:bg-zinc-700' : 'bg-white hover:bg-gray-50'"
+                :class="tab === 'checklist' ? 'text-white bg-zinc-800 rounded-lg hover:bg-zinc-700' :
+                    'bg-white hover:bg-gray-50'"
                 class="inline-block w-full p-4 border-t border-b border-gray-200 focus:outline-none">Check List</button>
         </li>
         {{-- <li class="w-full">
@@ -380,17 +372,13 @@ new class extends Component {
                 <flux:separator variant="subtle" class="mb-6" text="Agreement Section" />
                 <div class="grid auto-rows-min gap-6 lg:grid-cols-2 mt-4">
                     <div>
-                        <flux:label class="pr-4">Select a Driver</flux:label>
-                        <div class=" @if ($errors->get('driver_id')) border border-red-500 rounded-md @endif">
-                            <livewire:drivers.select-driver />
-                        </div>
+                        <x-select wire:model.lazy="driver_id" label="Select a Driver" placeholder="Select one Driver"
+                            :async-data="route('available-drivers.search', ['foo' => 'bar'])" option-label="name_with_license" option-value="id" lazy />
                         <flux:error name="driver_id" />
                     </div>
                     <div>
-                        <flux:label class="pr-4">Select a Vehicle</flux:label>
-                        <div class=" @if ($errors->get('vehicle_id')) border border-red-500 rounded-md @endif">
-                            <livewire:vehicles.select-vehicle />
-                        </div>
+                        <x-select wire:model.lazy="vehicle_id" label="Select a Vehicle" placeholder="Select one Vehicle"
+                            :async-data="route('available-vehicles.search', ['foo' => 'bar'])" option-label="reg_brand" option-value="id" lazy />
                         <flux:error name="vehicle_id" />
                     </div>
 
@@ -459,10 +447,8 @@ new class extends Component {
                 </div>
                 <div class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4">
                     <flux:radio.group wire:model="frequency" label="Payment Frequency">
-                        <div class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4 @if ($errors->get('frequency'))
-                            border border-red-500 rounded-md p-1
-
-                        @endif">
+                        <div
+                            class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4 @if ($errors->get('frequency')) border border-red-500 rounded-md p-1 @endif">
                             <flux:radio value="weekly" label="Weekly" />
                             <flux:radio value="quarterly" label="Quarterly" />
                             <flux:radio value="fortnightly" label="Fortnightly" />
@@ -472,9 +458,8 @@ new class extends Component {
                         </div>
                     </flux:radio.group>
                     <flux:radio.group wire:model="number_of_payments" label="Number of Payments">
-                        <div class="mt-4 @if ($errors->get('number_of_payments'))
-                            border border-red-500 rounded-md p-1
-                        @endif">
+                        <div
+                            class="mt-4 @if ($errors->get('number_of_payments')) border border-red-500 rounded-md p-1 @endif">
                             <div class="grid auto-rows-min gap-4 lg:grid-cols-2 ">
                                 <flux:radio value="continue_until_further_notice"
                                     label="Continue Until Further Notice" />
@@ -496,13 +481,14 @@ new class extends Component {
                 <div class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4">
                     <flux:input icon="currency-dollar" wire:model="first_amount" :label="__('First Payment Amount')"
                         type="text" />
-                    <flux:input icon="currency-dollar" wire:model="regular_amount" :label="__('Regular Payment Amount')"
-                        type="text" />
+                    <flux:input icon="currency-dollar" wire:model="regular_amount"
+                        :label="__('Regular Payment Amount')" type="text" />
                 </div>
                 <flux:label class=" mt-6">Part B - Cheque/Savings Account or Credit Card Authorization</flux:label>
                 <flux:separator />
                 <div class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4">
-                    <flux:input wire:model="financial_institution" :label="__('Financial Institution')" type="text" />
+                    <flux:input wire:model="financial_institution" :label="__('Financial Institution')"
+                        type="text" />
                     <flux:input wire:model="branch" :label="__('Branch')" type="text" />
                     <flux:input wire:model="account_name" :label="__('Account Name')" type="text" />
                     <flux:input wire:model="bsb" :label="__('BSB')" type="text" />
@@ -521,19 +507,15 @@ new class extends Component {
                 <flux:separator />
                 <div class="mt-4">
                     <flux:radio.group wire:model="final_insurance_document">
-                        <div class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4 @if ($errors->get('final_insurance_document'))
-                            border border-red-500 rounded-md p-1
-
-                        @endif">
+                        <div
+                            class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4 @if ($errors->get('final_insurance_document')) border border-red-500 rounded-md p-1 @endif">
                             <flux:radio value="available" label="Final Insurance Document" />
                         </div>
                         <flux:error name="final_insurance_document" />
                     </flux:radio.group>
                     <flux:radio.group wire:model="inspection_report">
-                        <div class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4 @if ($errors->get('inspection_report'))
-                        border border-red-500 rounded-md p-1
-
-                    @endif">
+                        <div
+                            class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4 @if ($errors->get('inspection_report')) border border-red-500 rounded-md p-1 @endif">
                             <flux:radio value="available" label="Inspection Report" />
                             <flux:radio value="not_available" label="(N/A) UberEats Only" />
                         </div>
@@ -541,10 +523,8 @@ new class extends Component {
                     </flux:radio.group>
                 </div>
                 <flux:radio.group wire:model="vehicle_rego">
-                    <div class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4 @if ($errors->get('vehicle_rego'))
-                        border border-red-500 rounded-md p-1
-
-                    @endif">
+                    <div
+                        class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4 @if ($errors->get('vehicle_rego')) border border-red-500 rounded-md p-1 @endif">
                         <flux:radio value="available" label="Vehicle Rego" />
                         <flux:radio value="not_available" label="(N/A) Vehicle Rego" />
                     </div>
@@ -553,7 +533,8 @@ new class extends Component {
                 <div class="grid auto-rows-min gap-4 lg:grid-cols-2 mt-4">
                     <flux:checkbox wire:model=" documents_filled_signed_ridelender"
                         :label="__('Documents filled in & signed on ridelender agreement')" />
-                    <flux:input wire:model="documents_filled_signed_ridelender_note" placeholder="Notes" type=" text" />
+                    <flux:input wire:model="documents_filled_signed_ridelender_note" placeholder="Notes"
+                        type=" text" />
                 </div>
                 <flux:label class=" mt-6">Payment Details</flux:label>
                 <flux:separator />
@@ -586,18 +567,19 @@ new class extends Component {
                         <div class="flex flex-col gap-2">
                             <div class="flex flex-col">
                                 <flux:modal.trigger name="renter_signature">
-                                    <button type="button"
-                                        @class([ 'relative items-center font-medium justify-center gap-2 whitespace-nowrap h-10 text-sm rounded-lg px-4 inline-flex'
-                                        , 'hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75'
-                                        , 'border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600'
-                                        , 'shadow-xs dark:shadow-zinc-900/50:border-l-[1px]'
-                                        , 'text-zinc-800 dark:text-white' , ])>
+                                    <button type="button" @class([
+                                        'relative items-center font-medium justify-center gap-2 whitespace-nowrap h-10 text-sm rounded-lg px-4 inline-flex',
+                                        'hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75',
+                                        'border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600',
+                                        'shadow-xs dark:shadow-zinc-900/50:border-l-[1px]',
+                                        'text-zinc-800 dark:text-white',
+                                    ])>
                                         Renter Signature @if (!empty($signatures['renter_signature']))
-                                        <span>
-                                            <lord-icon class="mt-1" src="https://cdn.lordicon.com/lomfljuq.json"
-                                                trigger="loop" delay="3000" state="morph-check-in-1"
-                                                colors="primary:#109121"></lord-icon>
-                                        </span>
+                                            <span>
+                                                <lord-icon class="mt-1" src="https://cdn.lordicon.com/lomfljuq.json"
+                                                    trigger="loop" delay="3000" state="morph-check-in-1"
+                                                    colors="primary:#109121"></lord-icon>
+                                            </span>
                                         @endif
                                     </button>
                                 </flux:modal.trigger>
@@ -606,18 +588,19 @@ new class extends Component {
 
                             <div class="flex flex-col ">
                                 <flux:modal.trigger name="staff_signature">
-                                    <button type="button"
-                                        @class([ 'relative items-center font-medium justify-center gap-2 whitespace-nowrap h-10 text-sm rounded-lg px-4 inline-flex'
-                                        , 'hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75'
-                                        , 'border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600'
-                                        , 'shadow-xs dark:shadow-zinc-900/50:border-l-[1px]'
-                                        , 'text-zinc-800 dark:text-white' , ])>
+                                    <button type="button" @class([
+                                        'relative items-center font-medium justify-center gap-2 whitespace-nowrap h-10 text-sm rounded-lg px-4 inline-flex',
+                                        'hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75',
+                                        'border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600',
+                                        'shadow-xs dark:shadow-zinc-900/50:border-l-[1px]',
+                                        'text-zinc-800 dark:text-white',
+                                    ])>
                                         Staff Signature @if (!empty($signatures['staff_signature']))
-                                        <span>
-                                            <lord-icon class="mt-1" src="https://cdn.lordicon.com/lomfljuq.json"
-                                                trigger="loop" delay="3000" state="morph-check-in-1"
-                                                colors="primary:#109121"></lord-icon>
-                                        </span>
+                                            <span>
+                                                <lord-icon class="mt-1" src="https://cdn.lordicon.com/lomfljuq.json"
+                                                    trigger="loop" delay="3000" state="morph-check-in-1"
+                                                    colors="primary:#109121"></lord-icon>
+                                            </span>
                                         @endif
                                     </button>
                                 </flux:modal.trigger>
@@ -641,35 +624,37 @@ new class extends Component {
                     <div>
                         <div class="flex flex-col gap-2">
                             <flux:modal.trigger name="auth_driver_signature">
-                                <button type="button"
-                                    @class([ 'relative items-center font-medium justify-center gap-2 whitespace-nowrap h-10 text-sm rounded-lg px-4 inline-flex'
-                                    , 'hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75'
-                                    , 'border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600'
-                                    , 'shadow-xs dark:shadow-zinc-900/50:border-l-[1px]'
-                                    , 'text-zinc-800 dark:text-white' , ])>
+                                <button type="button" @class([
+                                    'relative items-center font-medium justify-center gap-2 whitespace-nowrap h-10 text-sm rounded-lg px-4 inline-flex',
+                                    'hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75',
+                                    'border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600',
+                                    'shadow-xs dark:shadow-zinc-900/50:border-l-[1px]',
+                                    'text-zinc-800 dark:text-white',
+                                ])>
                                     Auth Driver Signature @if (!empty($signatures['auth_driver_signature']))
-                                    <span>
-                                        <lord-icon class="mt-1" src="https://cdn.lordicon.com/lomfljuq.json"
-                                            trigger="loop" delay="3000" state="morph-check-in-1"
-                                            colors="primary:#109121"></lord-icon>
-                                    </span>
+                                        <span>
+                                            <lord-icon class="mt-1" src="https://cdn.lordicon.com/lomfljuq.json"
+                                                trigger="loop" delay="3000" state="morph-check-in-1"
+                                                colors="primary:#109121"></lord-icon>
+                                        </span>
                                     @endif
                                 </button>
                             </flux:modal.trigger>
 
                             <flux:modal.trigger name="extra_ddr_signature">
-                                <button type="button"
-                                    @class([ 'relative items-center font-medium justify-center gap-2 whitespace-nowrap h-10 text-sm rounded-lg px-4 inline-flex'
-                                    , 'hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75'
-                                    , 'border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600'
-                                    , 'shadow-xs dark:shadow-zinc-900/50:border-l-[1px]'
-                                    , 'text-zinc-800 dark:text-white' , ])>
+                                <button type="button" @class([
+                                    'relative items-center font-medium justify-center gap-2 whitespace-nowrap h-10 text-sm rounded-lg px-4 inline-flex',
+                                    'hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75',
+                                    'border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600',
+                                    'shadow-xs dark:shadow-zinc-900/50:border-l-[1px]',
+                                    'text-zinc-800 dark:text-white',
+                                ])>
                                     Extra DDR Signature @if (!empty($signatures['extra_ddr_signature']))
-                                    <span>
-                                        <lord-icon class="mt-1" src="https://cdn.lordicon.com/lomfljuq.json"
-                                            trigger="loop" delay="3000" state="morph-check-in-1"
-                                            colors="primary:#109121"></lord-icon>
-                                    </span>
+                                        <span>
+                                            <lord-icon class="mt-1" src="https://cdn.lordicon.com/lomfljuq.json"
+                                                trigger="loop" delay="3000" state="morph-check-in-1"
+                                                colors="primary:#109121"></lord-icon>
+                                        </span>
                                     @endif
                                 </button>
                             </flux:modal.trigger>
@@ -677,14 +662,12 @@ new class extends Component {
 
                         <flux:modal name="auth_driver_signature" class=" max-w-none !important ">
                             <livewire:components.signature-pad wire:model.defer="signature"
-                                signatureKey="auth_driver_signature" path="signatures"
-                                :label="__('Auth Driver Signature')" />
+                                signatureKey="auth_driver_signature" path="signatures" :label="__('Auth Driver Signature')" />
                         </flux:modal>
 
                         <flux:modal name="extra_ddr_signature" class=" max-w-none !important ">
                             <livewire:components.signature-pad wire:model.defer="signature"
-                                signatureKey="extra_ddr_signature" path="signatures"
-                                :label="__('Extra DDR Signature')" />
+                                signatureKey="extra_ddr_signature" path="signatures" :label="__('Extra DDR Signature')" />
                         </flux:modal>
                     </div>
                 </div>
@@ -701,7 +684,10 @@ new class extends Component {
 </div>
 
 <script>
-    Livewire.on('pdfsReady', ({ contractUrl, ddrUrl }) => {
+    Livewire.on('pdfsReady', ({
+        contractUrl,
+        ddrUrl
+    }) => {
         window.open(contractUrl, '_blank');
         window.open(ddrUrl, '_blank');
     });

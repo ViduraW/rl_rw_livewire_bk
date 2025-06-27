@@ -3,9 +3,12 @@
 use Livewire\Volt\Component;
 use App\Models\Agreement;
 use Livewire\WithPagination;
+use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Auth\Access\AuthorizationException;
 
 new class extends Component {
-   use WithPagination;
+    use WithPagination;
 
     public $search = '';
 
@@ -14,11 +17,65 @@ new class extends Component {
         $this->resetPage();
     }
 
+    #[On('delete-agreement-old')]
+    public function deleteAgreementOld($id)
+    {
+        $id = $id['id'] ?? null;
+        Log::info('Parent delete Agreement called ' . $id);
+        // Validate the ID
+        if (!is_numeric($id) || $id <= 0) {
+            Log::error('Invalid ID provided for deletion: ' . $id);
+            return;
+        }
+
+        $agreement = Agreement::find($id);
+        // Perform the deletion logic here
+        try {
+            $this->authorize('delete', $agreement);
+        } catch (AuthorizationException $e) {
+            $this->dispatch('notify', [
+                'title' => 'Access Denied',
+                'message' => 'You are not authorized to perform this action.',
+                'icon' => 'error',
+            ]);
+
+            Flux::modal('delete-modal')->close();
+            dd('Authorization failed: ' . $e->getMessage());
+            return;
+        }
+
+        $agreement = Agreement::findOrFail($id);
+        //$this->authorize('delete', $agreement);
+        $agreement->delete();
+
+        $this->dispatch('showSuccessDelete', show: true, message: 'Agreement deleted successfully!');
+    }
+
+    #[On('deleteAgreement')]
+    public function deleteAgreement($id)
+    {
+        $agreement = Agreement::findOrFail($id);
+        $this->authorize('delete', $agreement);
+        $agreement->delete();
+
+        //  $this->dispatch('showSuccessDelete', show: true, message: 'Agreement deleted successfully!');
+    }
+
+    #[On('cancelAgreementConfirmed')]
+    public function cancelAgreementConfirmed($id)
+    {
+        $agreement = Agreement::findOrFail($id);
+        $this->authorize('update', $agreement);
+        $agreement->cancelled = 1;
+        $agreement->save();
+
+        // $this->dispatch('showSuccessCancel', show: true, message: 'Agreement cancelled successfully!');
+    }
+
     public function with(): array
     {
         return [
-            'agreements' => Agreement::where('id', 'like', '%' . $this->search . '%')
-                ->paginate(10),
+            'agreements' => Agreement::where('id', 'like', '%' . $this->search . '%')->paginate(10),
         ];
     }
 }; ?>
@@ -40,7 +97,8 @@ new class extends Component {
                     </flux:button>
                 </div>
                 <div class="col-span-6 sm:col-span-3">
-                    <flux:input placeholder="Search..." icon="magnifying-glass" kbd="⌘K" wire:model.live="search" />
+                    <flux:input placeholder="Search..." icon="magnifying-glass" kbd="⌘K"
+                        wire:model.live="search" />
                 </div>
             </div>
         </div>
@@ -57,20 +115,70 @@ new class extends Component {
                         <th class="border-b border-gray-300 px-4 py-2">Vehicle</th>
                         <th class="border-b border-gray-300 px-4 py-2">Driver</th>
                         <th class="border-b border-gray-300 px-4 py-2">Status</th>
+                        <th class="border-b border-gray-300 px-4 py-2">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($agreements as $agreement)
-                    <tr class="hover:bg-zinc-800/5 dark:hover:bg-white/10 text-gray-900 dark:text-white ">
-                        <td class="border-b border-gray-300 px-4 py-3 font-medium">{{ $agreement->id }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3 ">{{ $agreement->agreement_date }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3 ">{{ $agreement->vehicle->brand . " " .
-                            $agreement->vehicle->model . " " . $agreement->vehicle->made_year }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3 ">{{ $agreement->user->name }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3 "> @if ($agreement->cancelled == 1)
-                            Cancelled
-                            @else Active @endif </td>
-                    </tr>
+                        <tr class="hover:bg-zinc-800/5 dark:hover:bg-white/10 text-gray-900 dark:text-white ">
+                            <td class="border-b border-gray-300 px-4 py-3 font-medium">{{ $agreement->id }}</td>
+                            <td class="border-b border-gray-300 px-4 py-3 ">{{ $agreement->agreement_date }}</td>
+                            <td class="border-b border-gray-300 px-4 py-3 ">
+                                {{ $agreement->vehicle->brand . ' ' . $agreement->vehicle->model . ' ' . $agreement->vehicle->made_year }}
+                            </td>
+                            <td class="border-b border-gray-300 px-4 py-3 ">{{ $agreement->user->name }}</td>
+                            <td class="border-b border-gray-300 px-4 py-3 ">
+                                @if ($agreement->cancelled == 1)
+                                    <flux:badge color="red">Cancelled</flux:badge>
+                                @else
+                                    <flux:badge color="green">Active</flux:badge>
+                                @endif
+                            </td>
+                            <td class="border-b border-gray-300 px-4 py-3">
+                                <div>
+                                    <flux:dropdown>
+                                        <flux:button icon="ellipsis-vertical" class="border-0" />
+                                        <flux:menu>
+                                            <flux:menu.item icon="eye">View
+                                            </flux:menu.item>
+                                            <flux:menu.item icon="eye"
+                                                wire:click="$dispatch('notify', { title: 'Test notification', message: 'This is a test notification', type: 'success' })">
+                                                Test
+                                            </flux:menu.item>
+                                            <flux:menu.item {{--  if($agreement->vehicleAssignment->== 1) ?>
+
+
+                                                @endif --}}
+                                                class="!text-orange-600 hover:!bg-orange-50 dark:hover:!bg-orange-900/30"
+                                                icon="no-symbol" icon-class="!fill-orange-600" kbd="⌘⌫"
+                                                wire:click="$dispatch('openActionModal', {
+                                                        title: 'Cancel Agreement?',
+                                                        message: 'Are you sure you want to cancel this agreement?',
+                                                        action: 'cancelAgreementConfirmed',
+                                                        itemId: {{ $agreement->id }},
+                                                        policy: 'update',
+                                                        modelClass: '{{ str_replace('\\', '\\\\', \App\Models\Agreement::class) }}'
+                                                    })">
+                                                Cancel
+                                            </flux:menu.item>
+                                            {{-- <flux:menu.item
+                                                class="!text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/30"
+                                                icon="trash" icon-class="!fill-red-600" kbd="⌘⌫"
+                                                wire:click="$dispatch('showConfirmDelete', { id: {{ $agreement->id }}, name: 'delete-agreement' , message: 'Are you sure you want to delete this agreement?', title: 'Delete Agreement?' , alert_message: 'Agreement deleted successfully!' })">
+                                                Delete
+                                            </flux:menu.item> --}}
+
+                                            <flux:menu.item
+                                                class="!text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/30"
+                                                icon="trash" icon-class="!fill-red-600" kbd="⌘⌫"
+                                                wire:click="$dispatch('openActionModal', { title: 'Delete Agreement', message: 'Are you sure you want to delete this agreement?', action: 'deleteAgreement', itemId: {{ $agreement->id }},  policy: 'delete' , modelClass: '{{ str_replace('\\', '\\\\', \App\Models\Agreement::class) }}'})">
+                                                Delete
+                                            </flux:menu.item>
+                                        </flux:menu>
+                                    </flux:dropdown>
+                                </div>
+                            </td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
@@ -79,4 +187,9 @@ new class extends Component {
             </div>
         </div>
     </div>
+    @push('modals')
+        <livewire:alert.confirm-delete-modal />
+        <livewire:alert.confirm-action-modal />
+        <livewire:alert.notify-banner />
+    @endpush
 </div>

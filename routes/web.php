@@ -6,6 +6,8 @@ use Livewire\Volt\Volt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FileServeController;
+use App\Http\Controllers\AgreementsController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -47,6 +49,10 @@ Route::view('vehicles', 'vehicles.index')
     ->middleware(['auth', 'verified'])
     ->name('vehicles.index');
 
+Route::view('vehicle/create', 'vehicles.create')
+    ->middleware(['auth', 'verified'])
+    ->name('vehicles.create');
+
 Route::view('agreements', 'aggrements.index')
     ->middleware(['auth', 'verified'])
     ->name('agreements.index');
@@ -63,14 +69,14 @@ Route::view('ddr', 'aggrements.ddr-form')
     ->middleware(['auth', 'verified'])
     ->name('ddr');
 
-Route::get('/users/search', function (Request $request) {
-    Log::info('Search request received', ['search' => $request->search]);
-    return User::where('name', 'like', '%' . $request->search . '%')
-        // ->where('role', 'driver')
-        ->get(['id', 'name']);
-    })
-    ->middleware(['auth', 'verified'])
-    ->name('users.search');
+// Route::get('/users/search', function (Request $request) {
+//     Log::info('Search request received', ['search' => $request->search]);
+//     return User::where('name', 'like', '%' . $request->search . '%')
+//         // ->where('role', 'driver')
+//         ->get(['id', 'name']);
+// })
+//     ->middleware(['auth', 'verified'])
+//     ->name('users.search');
 
 Route::view('assignments', 'assignments.index')
     ->middleware(['auth', 'verified'])
@@ -92,20 +98,34 @@ Route::view('vehicle-reviews', 'vehicle-review.index')
     ->middleware(['auth', 'verified'])
     ->name('vehicle-review.index');
 
-Route::get('/vehicles/search', function (Request $request) {
+// Get data for searchable select input
+// Route::get('/vehicles/search', function (Request $request) {
+//     // Log::info('Search request received', ['search' => $request->search]);
+//     return Vehicle::where('reg_number', 'like', '%' . $request->search . '%')
+//         ->get()
+//         ->map(function ($vehicle) {
+//             return [
+//                 'id' => $vehicle->id,
+//                 'reg_brand' => $vehicle->brand . ' ' . $vehicle->model . ' ' . $vehicle->reg_number,
+//             ];
+//         });
+// })
+//     ->middleware(['auth', 'verified'])
+//     ->name('vehicles.search');
 
-    // Log::info('Search request received', ['search' => $request->search]);
-    return Vehicle::where('reg_number', 'like', '%' . $request->search . '%')
-        ->get()
-        ->map(function ($vehicle) {
-            return [
-                'id' => $vehicle->id,
-                'reg_brand' => $vehicle->brand .' '. $vehicle->model . ' ' . $vehicle->reg_number,
-            ];
-        });
-    })
+Route::get('/available-vehicles/search', [AgreementsController::class, 'search_vehicle'])
     ->middleware(['auth', 'verified'])
-    ->name('vehicles.search');
+    ->name('available-vehicles.search');
+
+Route::get('/available-drivers/search', [AgreementsController::class, 'search_driver'])
+    ->middleware(['auth', 'verified'])
+    ->name('available-drivers.search');
+
+// Get local images
+Route::get('driver-license/{filename}', [FileServeController::class, 'driverLicense'])
+    ->where('filename', '.*')
+    ->middleware(['auth', 'verified'])
+    ->name('driver-license');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');

@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('vehicle_assignments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vehicle_id')->constrained()->onDelete('cascade');  // assuming car table exists
-            $table->foreignId('driver_id')->references('id')->on('users')->onDelete('cascade'); // assuming driver table exists
+            $table->foreignId('vehicle_id')->constrained()->onDelete('cascade');  //  car table exists
+            $table->foreignId('driver_id')->references('id')->on('users')->onDelete('cascade'); //  driver table exists
             $table->dateTime('assignment_datetime')->nullable();
             $table->enum('status', ['out', 'in']);
             $table->dateTime('issued_datetime')->nullable();
