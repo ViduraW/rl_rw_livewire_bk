@@ -5,7 +5,7 @@ use App\Models\VehicleAssignment;
 use Livewire\WithPagination;
 
 new class extends Component {
-   use WithPagination;
+    use WithPagination;
 
     public $search = '';
 
@@ -17,8 +17,7 @@ new class extends Component {
     public function with(): array
     {
         return [
-            'assignments' => VehicleAssignment::where('id', 'like', '%' . $this->search . '%')
-                ->paginate(10),
+            'assignments' => VehicleAssignment::where('id', 'like', '%' . $this->search . '%')->paginate(10),
         ];
     }
 }; ?>
@@ -51,30 +50,58 @@ new class extends Component {
         <div class="relative p-6 rounded-xl border border-neutral-200 dark:border-neutral-700 h-full">
 
             @foreach ($assignments as $assignment)
-            <a href="{{ route('assignment.checkin', $assignment) }}">
-                <x-card title="R/No:  {{ $assignment->vehicle->reg_number }}" rounded="2xl" class="mb-2">
-                    <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-                        <div class="grid auto-rows-min gap-4 col-span-2 md:grid-cols-2 items-center">
-                            <div class="flex items-center">
-                                {{ $assignment->vehicle->brand . " " . $assignment->vehicle->model." ".
-                                $assignment->vehicle->made_year }}
+                <a href="{{ route('assignment.checkin', $assignment) }}">
+                    <x-card title="R/No:  {{ $assignment->vehicle->reg_number }}" rounded="2xl" class="mb-3">
+                        <div class="grid auto-rows-min gap-4 md:grid-cols-4 ">
+                            <div class="grid auto-rows-min gap-4 col-span-3 md:grid-cols-5 items-center">
+                                <div class="flex items-center">
+                                    {{ $assignment->vehicle->brand . ' ' . $assignment->vehicle->model . ' ' . $assignment->vehicle->made_year }}
+                                </div>
+                                <div class="flex items-center">
+                                    {{ $assignment->driver->name }}
+                                </div>
+                                <div class="flex items-center">
+                                    @if ($assignment->status === 'in')
+                                        <flux:badge variant="solid" color="amber">
+                                            {{ ucfirst($assignment->status) }}
+                                        </flux:badge>
+                                    @elseif ($assignment->status === 'out')
+                                        <flux:badge variant="solid" color="emerald">
+                                            {{ ucfirst($assignment->status) }}
+                                        </flux:badge>
+                                    @else
+                                        <flux:badge variant="solid" color="gray">
+                                            {{ ucfirst($assignment->status) }}
+                                        </flux:badge>
+                                    @endif
+                                </div>
+                                <div class="flex items-center">
+                                    <flux:badge variant="solid" color="emerald">
+                                        {{-- <p class="font-semibold ">C/In : </p> --}}
+                                        <p>{{ $assignment->issued_datetime }}</p>
+                                    </flux:badge>
+                                </div>
+                                @if ($assignment->status === 'in')
+                                    <div class="flex items-center">
+                                        <flux:badge variant="solid" color="amber">
+                                            {{-- <p class="font-semibold ">C/In : </p> --}}
+                                            <p>{{ $assignment->returned_datetime }}</p>
+                                        </flux:badge>
+                                    </div>
+                                @endif
                             </div>
-                            <div class="flex items-center">
-                                {{ $assignment->driver->name }}
-                            </div>
-                        </div>
-                        <div class="flex items-center col-end-7 justify-end h-full">
+                            <div class="flex items-center col-end-7 justify-end h-full">
 
-                            <span class="inline-flex items-center">
-                                <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
-                                    viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </span>
+                                <span class="inline-flex items-center">
+                                    <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d=" M9 5l7 7-7 7" />
+                                    </svg>
+                                </span>
+                            </div>
                         </div>
-                    </div>
-                </x-card>
-            </a>
+                    </x-card>
+                </a>
             @endforeach
             <div>
                 {{ $assignments->links() }}

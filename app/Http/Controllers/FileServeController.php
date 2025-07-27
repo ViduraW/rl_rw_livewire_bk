@@ -24,5 +24,12 @@ class FileServeController extends Controller
         return $this->serve($safePath);
     }
 
+    // Serve vehicle image
+    public function vehicleImage($filename)
+    {
+        $safePath = str_replace('..', '', $filename);
+        return $this->serve($safePath);
+    }
+
 }
 

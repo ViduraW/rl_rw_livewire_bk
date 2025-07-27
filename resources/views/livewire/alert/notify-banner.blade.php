@@ -14,7 +14,7 @@ new class extends Component {
     public $position = 'bottom-end';
 
     #[On('notify')]
-    public function notify($title, $message, $type = 'info', $timeout = 3000, $position = 'bottom-end')
+    public function notify($title, $message, $type = 'info', $timeout = 3000, $position = 'bottom-end', $redirect = null)
     {
         info('notify called with parameters: ' . json_encode(func_get_args()));
         $this->title = $title;
@@ -22,6 +22,10 @@ new class extends Component {
         $this->type = $type;
         $this->timeout = $timeout;
         $this->showNotification();
+
+        if ($redirect) {
+            $this->dispatch('redirect-to', redirect: $redirect, timeout: $timeout);
+        }
     }
 
     public function showNotification(): void
@@ -37,19 +41,17 @@ new class extends Component {
 
 <x-notifications position="{{ $this->position }}" />
 
-{{-- <script>
-    window.addEventListener('notify', event => {
-        const {
-            title,
-            message,
-            type,
+<script>
+    document.addEventListener('livewire:init', () => {
+        Livewire.on('redirect-to', ({
+            redirect,
             timeout
-        } = event.detail;
-        $wireui.notify({
-            title: title.charAt(0).toUpperCase() + title.slice(1),
-            description: message,
-            icon: type,
-            timeout: timeout ?? 3000,
+        }) => {
+            console.log('Redirecting to:', redirect, 'in', timeout, 'ms');
+
+            setTimeout(() => {
+                window.location.href = redirect;
+            }, timeout || 0);
         });
     });
-</script> --}}
+</script>

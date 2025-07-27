@@ -27,7 +27,6 @@ new class extends Component {
         $this->address = $user->meta->address;
         $this->position = $user->meta->position;
         $this->hired_date = $user->meta->hired_date;
-
     }
 
     public function rules()
@@ -64,7 +63,6 @@ new class extends Component {
 
         $this->user = $this->user->fresh();
     }
-
 }; ?>
 
 <div>

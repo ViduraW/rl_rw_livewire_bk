@@ -11,6 +11,7 @@ new class extends Component {
     use WithPagination;
 
     public $search = '';
+    public $selectedAgreement;
 
     public function updatingSearch()
     {
@@ -57,8 +58,6 @@ new class extends Component {
         $agreement = Agreement::findOrFail($id);
         $this->authorize('delete', $agreement);
         $agreement->delete();
-
-        //  $this->dispatch('showSuccessDelete', show: true, message: 'Agreement deleted successfully!');
     }
 
     #[On('cancelAgreementConfirmed')]
@@ -68,8 +67,48 @@ new class extends Component {
         $this->authorize('update', $agreement);
         $agreement->cancelled = 1;
         $agreement->save();
+    }
 
-        // $this->dispatch('showSuccessCancel', show: true, message: 'Agreement cancelled successfully!');
+    public function generate($agreement)
+    {
+        //dd($agreement['id']);
+        $this->selectedAgreement = $agreement['id'];
+        Flux::modal('generate-modal')->show();
+    }
+
+    public function agreementPDF($agreement)
+    {
+        //dd($agreement);
+        $agreementData = Agreement::find($agreement);
+        $data = [
+            'agreement' => $agreementData,
+        ];
+
+        $pdf = Pdf::loadView('aggrements.agreement-form', $data);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->stream();
+        }, 'ContractCN' . ($agreement['id'] ?? 'unknown') . 'DID' . ($agreement['user_id'] ?? 'unknown') . '.pdf');
+    }
+
+    public function agreementDDRPDF($agreement)
+    {
+        $agreementData = Agreement::find($agreement);
+        $data = [
+            'agreement' => $agreementData,
+        ];
+
+        info('Generating DDR for:', $agreementData->toArray());
+        $pdf = Pdf::loadView('aggrements.ddr-form', $data);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->stream();
+        }, 'DdrCN' . ($agreementData->id ?? 'unknown') . 'DID' . ($agreementData->user_id ?? 'unknown') . '.pdf');
+    }
+
+    public function handleOnClose()
+    {
+        $this->dispatch('alertClosed');
     }
 
     public function with(): array
@@ -111,8 +150,10 @@ new class extends Component {
                 <thead>
                     <tr class="bg-zinc-800/5 text-gray-700 text-left dark:text-white">
                         <th class="border-b border-gray-300 px-4 py-2">ID</th>
+                        <th class="border-b border-gray-300 px-4 py-2">Type</th>
                         <th class="border-b border-gray-300 px-4 py-2">Agreement Date</th>
                         <th class="border-b border-gray-300 px-4 py-2">Vehicle</th>
+                        <th class="border-b border-gray-300 px-4 py-2">Car Reg</th>
                         <th class="border-b border-gray-300 px-4 py-2">Driver</th>
                         <th class="border-b border-gray-300 px-4 py-2">Status</th>
                         <th class="border-b border-gray-300 px-4 py-2">Actions</th>
@@ -122,10 +163,14 @@ new class extends Component {
                     @foreach ($agreements as $agreement)
                         <tr class="hover:bg-zinc-800/5 dark:hover:bg-white/10 text-gray-900 dark:text-white ">
                             <td class="border-b border-gray-300 px-4 py-3 font-medium">{{ $agreement->id }}</td>
+                            <td class="border-b border-gray-300 px-4 py-3 ">
+                                {{ $agreement->agreement_type == 'rideagree' ? 'RideShare Rental Agreement' : '-' }}
+                            </td>
                             <td class="border-b border-gray-300 px-4 py-3 ">{{ $agreement->agreement_date }}</td>
                             <td class="border-b border-gray-300 px-4 py-3 ">
                                 {{ $agreement->vehicle->brand . ' ' . $agreement->vehicle->model . ' ' . $agreement->vehicle->made_year }}
                             </td>
+                            <td class="border-b border-gray-300 px-4 py-3 ">{{ $agreement->vehicle->reg_number }}</td>
                             <td class="border-b border-gray-300 px-4 py-3 ">{{ $agreement->user->name }}</td>
                             <td class="border-b border-gray-300 px-4 py-3 ">
                                 @if ($agreement->cancelled == 1)
@@ -139,35 +184,32 @@ new class extends Component {
                                     <flux:dropdown>
                                         <flux:button icon="ellipsis-vertical" class="border-0" />
                                         <flux:menu>
-                                            <flux:menu.item icon="eye">View
+                                            <flux:menu.item icon="printer" wire:click="generate({{ $agreement }})">
+                                                Generate PDF
                                             </flux:menu.item>
-                                            <flux:menu.item icon="eye"
-                                                wire:click="$dispatch('notify', { title: 'Test notification', message: 'This is a test notification', type: 'success' })">
-                                                Test
-                                            </flux:menu.item>
-                                            <flux:menu.item {{--  if($agreement->vehicleAssignment->== 1) ?>
 
+                                            <flux:tooltip gap="10" position="left">
+                                                <flux:menu.item
+                                                    :disabled="optional($agreement-> vehicleassignment)->status === 'out' ? true : false"
+                                                    class="!text-orange-600 hover:!bg-orange-50 dark:hover:!bg-orange-900/30"
+                                                    icon="no-symbol" icon-class="!fill-orange-600"
+                                                    wire:click="$dispatch('openActionModal', {
+                                                            title: 'Cancel Agreement?',
+                                                            message: 'Are you sure you want to cancel this agreement?',
+                                                            action: 'cancelAgreementConfirmed',
+                                                            itemId: {{ $agreement->id }},
+                                                            policy: 'update',
+                                                            modelClass: '{{ str_replace('\\', '\\\\', \App\Models\Agreement::class) }}'
+                                                        })">
+                                                    Cancel
+                                                </flux:menu.item>
+                                                @if (optional($agreement->vehicleassignment)->status === 'out')
+                                                    <flux:tooltip.content>
+                                                        This vehicle is already out
+                                                    </flux:tooltip.content>
+                                                @endif
 
-                                                @endif --}}
-                                                class="!text-orange-600 hover:!bg-orange-50 dark:hover:!bg-orange-900/30"
-                                                icon="no-symbol" icon-class="!fill-orange-600" kbd="⌘⌫"
-                                                wire:click="$dispatch('openActionModal', {
-                                                        title: 'Cancel Agreement?',
-                                                        message: 'Are you sure you want to cancel this agreement?',
-                                                        action: 'cancelAgreementConfirmed',
-                                                        itemId: {{ $agreement->id }},
-                                                        policy: 'update',
-                                                        modelClass: '{{ str_replace('\\', '\\\\', \App\Models\Agreement::class) }}'
-                                                    })">
-                                                Cancel
-                                            </flux:menu.item>
-                                            {{-- <flux:menu.item
-                                                class="!text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/30"
-                                                icon="trash" icon-class="!fill-red-600" kbd="⌘⌫"
-                                                wire:click="$dispatch('showConfirmDelete', { id: {{ $agreement->id }}, name: 'delete-agreement' , message: 'Are you sure you want to delete this agreement?', title: 'Delete Agreement?' , alert_message: 'Agreement deleted successfully!' })">
-                                                Delete
-                                            </flux:menu.item> --}}
-
+                                            </flux:tooltip>
                                             <flux:menu.item
                                                 class="!text-red-600 hover:!bg-red-50 dark:hover:!bg-red-900/30"
                                                 icon="trash" icon-class="!fill-red-600" kbd="⌘⌫"
@@ -187,9 +229,60 @@ new class extends Component {
             </div>
         </div>
     </div>
+
+    <div>
+        <flux:modal name="generate-modal" class="w-full " :dismissible="false"
+            x-on:close="$wire.call('handleOnClose')">
+            <div class="flex flex-col items-center justify-center p-6 space-y-6">
+                <div class="flex items-center justify-center">
+                    <lord-icon src="https://cdn.lordicon.com/fjvfsqea.json" trigger="in" colors="primary:#109121"
+                        style="width:150px;height:150px">
+                    </lord-icon>
+                </div>
+                <div class="text-center">
+                    <flux:heading size="xl">Generate PDF</flux:heading>
+                </div>
+
+                <div class="flex items-center justify-center gap-2">
+                    <flux:spacer />
+
+                    <flux:modal.close>
+                        <flux:button variant="ghost">Close</flux:button>
+                    </flux:modal.close>
+
+                    <flux:button wire:click="agreementPDF({{ $selectedAgreement }})" class="bg-black" spinner>Generate
+                        Agreement
+                    </flux:button>
+                    <div wire:loading wire:target="agreementPDF">
+
+                        <span>
+                            <lord-icon class="mt-1" src="https://cdn.lordicon.com/fjvfsqea.json" trigger="loop"
+                                delay="500" state="morph-check-in-1" colors="primary:#109121"></lord-icon>
+                        </span>
+                    </div>
+
+                    <flux:button wire:click="agreementDDRPDF({{ $selectedAgreement }})" class="bg-black" spinner>
+                        Generate
+                        DDR
+                    </flux:button>
+                    <div wire:loading wire:target="generateDdr">
+
+                        <span>
+                            <lord-icon clas s="mt-1" src="https://cdn.lordicon.com/fjvfsqea.json" trigger="loop"
+                                delay="500" state="morph-check-in-1" colors="primary:#109121"></lord-icon>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </flux:modal>
+
+    </div>
+
+
     @push('modals')
         <livewire:alert.confirm-delete-modal />
         <livewire:alert.confirm-action-modal />
         <livewire:alert.notify-banner />
+        <livewire:alert.dialog-box />
     @endpush
 </div>

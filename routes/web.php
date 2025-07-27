@@ -6,8 +6,10 @@ use Livewire\Volt\Volt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TestController;
 use App\Http\Controllers\FileServeController;
 use App\Http\Controllers\AgreementsController;
+use App\Http\Controllers\VehicleReviewController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -90,6 +92,14 @@ Route::view('assignment/in-out', 'assignments.in-out-vehicles')
     ->middleware(['auth', 'verified'])
     ->name('assignments.in-out-vehicles');
 
+Route::view('assignment/in-vehicles', 'assignments.in-vehicles')
+    ->middleware(['auth', 'verified'])
+    ->name('assignments.in-vehicles');
+
+Route::view('assignment/out-vehicles', 'assignments.out-vehicles')
+    ->middleware(['auth', 'verified'])
+    ->name('assignments.out-vehicles');
+
 Volt::route('assignment/{vehicleassignment}/checkin', 'assignments.create-checkin')
     ->middleware(['auth', 'verified'])
     ->name('assignment.checkin');
@@ -99,19 +109,23 @@ Route::view('vehicle-reviews', 'vehicle-review.index')
     ->name('vehicle-review.index');
 
 // Get data for searchable select input
-// Route::get('/vehicles/search', function (Request $request) {
-//     // Log::info('Search request received', ['search' => $request->search]);
-//     return Vehicle::where('reg_number', 'like', '%' . $request->search . '%')
-//         ->get()
-//         ->map(function ($vehicle) {
-//             return [
-//                 'id' => $vehicle->id,
-//                 'reg_brand' => $vehicle->brand . ' ' . $vehicle->model . ' ' . $vehicle->reg_number,
-//             ];
-//         });
-// })
-//     ->middleware(['auth', 'verified'])
-//     ->name('vehicles.search');
+Route::get('/vehicles/search', function (Request $request) {
+    // Log::info('Search request received', ['search' => $request->search]);
+    return Vehicle::where('reg_number', 'like', '%' . $request->search . '%')
+        ->get()
+        ->map(function ($vehicle) {
+            return [
+                'id' => $vehicle->id,
+                'reg_brand' => $vehicle->brand . ' ' . $vehicle->model . ' ' . $vehicle->reg_number,
+            ];
+        });
+})
+    ->middleware(['auth', 'verified'])
+    ->name('vehicles.search');
+
+Route::get('/review-vehicles/search', [VehicleReviewController::class, 'search_review_vehicle'])
+    ->middleware(['auth', 'verified'])
+    ->name('review-vehicles.search');
 
 Route::get('/available-vehicles/search', [AgreementsController::class, 'search_vehicle'])
     ->middleware(['auth', 'verified'])
@@ -126,6 +140,17 @@ Route::get('driver-license/{filename}', [FileServeController::class, 'driverLice
     ->where('filename', '.*')
     ->middleware(['auth', 'verified'])
     ->name('driver-license');
+
+Route::get('vehicle-image/{filename}', [FileServeController::class, 'vehicleImage'])
+    ->where('filename', '.*')
+    ->middleware(['auth', 'verified'])
+    ->name('vehicle-image');
+
+Volt::route('vehicle/{vehicle}/edit', 'vehicles.edit-vehicle')
+    ->middleware(['auth', 'verified'])
+    ->name('vehicles.edit');
+
+Route::get('/test-mail', [TestController::class, 'sendTestEmail']);
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');

@@ -47,7 +47,7 @@ new class extends Component {
             'tollNum_2' => $data['toll_number_2'] ?? null,
             'tollStage' => 'in',
         ]);
-        
+
         $this->generateAgreement();
         session()->flash('status', 'Toll numbers submitted successfully.');
         // $this->reset();
@@ -69,7 +69,7 @@ new class extends Component {
 
     }
 
-    #[On('generateTollPDF')] 
+    #[On('generateTollPDF')]
     public function generateTollPDF(){
         info('Generating toll start');
         // $data=[
@@ -114,7 +114,7 @@ new class extends Component {
                 <div class=" col-span-4">
                     {{-- <div class="flex justify-between items-start mb-4"> --}}
                         <x-select class="w-4xl" placeholder="Select some vehicle" option-label="reg_brand"
-                            :async-data="route('vehicles.search')" option-value="id" wire:option-value="id"
+                            :async-data="route('review-vehicles.search', ['foo' => 'bar'])" option-value="id" wire:option-value="id"
                             wire:model.live="vehicleId"
                             input-class=" border color-blue-800 dark:border-neutral-700 text-sm rounded" />
                         {{--

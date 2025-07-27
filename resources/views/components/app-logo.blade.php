@@ -7,5 +7,5 @@
 </div> --}}
 
 <div class="flex bg-zinc-50 dark:bg-zinc-900 items-center justify-center rounded-md bg">
-    <x-app-logo-icon class=" " />
+    <x-app-logo-icon  />
 </div>

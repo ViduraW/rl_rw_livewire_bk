@@ -116,16 +116,14 @@ new class extends Component {
             'agreement_id' => $this->agreement->id,
         ];
 
-        // Dump the data before inserting
         // dd($assignmentData);
         $assignment = VehicleAssignment::create($assignmentData);
 
         $this->assignment = $assignment;
-        //dd($assignment);
-        info('Agreement created successfully:', $assignment->toArray());
-        // $this->dispatch('showSuccessAlert', message: 'Note created successfully!',
-        //      assignment: $this->assignment,
-        //  );
+        info('Checkout created successfully:', $assignment->toArray());
+
+        $this->dispatch('notify', title: 'Success', message: 'Vehicle checked out successfully.', type: 'success');
+        Flux::modal('make-checkout')->close();
     }
 
     public function with(): array
@@ -137,19 +135,19 @@ new class extends Component {
 }; ?>
 
 <div>
-
     <div class="flex h-full w-full flex-1 flex-col gap-6 rounded-xl p-2">
         <flux:separator text="Vehicle Rental Information" />
         <div class="grid auto-rows-min gap-6 lg:grid-cols-2 mt-4">
             <div>
                 <img class="h-36 max-w-lg rounded-lg"
-                    src="https://cdn-ds.com/stock/2021-Mercedes-Benz-C-Class-C-300-Premium-Pkg-Heated-Steering-Wheel-Springfield-NJ/seo/ECL11936-W1KWF8EB6MR642165/sz_273633/w_1280/h_853/0c6f19b6fe622172e604147b080c7c2a.jpg"
-                    alt="image description">
+                    src="{{ $agreement->vehicle->vehicle_image ? route('vehicle-image', $agreement->vehicle->vehicle_image) : asset('images/default-vehicle.png') }}"
+                    alt="vehicle image" />
             </div>
             <div>
                 <flux:modal.trigger name="make-checkout">
-                    {{-- <flux:button>Edit profile</flux:button> --}}
-                    <flux:button type="submit" icon-trailing="arrow-right" spinner>Check out</flux:button>
+                    <flux:button variant="primary"
+                     :class="($agreement->vehicleassignment && $agreement->vehicleassignment->status === 'out') ? 'bg-amber-500 hover:bg-amber-600 text-white' : ''"
+                     icon-trailing="arrow-right" spinner>Check out</flux:button>
                 </flux:modal.trigger>
             </div>
         </div>
@@ -190,8 +188,6 @@ new class extends Component {
 
         </div>
     </div>
-
-
 
     <flux:modal name="make-checkout" class="md:w-6xl max-h-5/6 sm:max-h-96 md:max-h-screen" :dismissible="false">
         <form wire:submit.prevent="submit">
@@ -251,10 +247,7 @@ new class extends Component {
                             @endforeach
                         </flux:avatar.group>
                     @endif
-
-
                 @endif
-
 
                 <livewire:components.signature-pad-inside-modal wire:model.defer="signatures"
                     signatureKey="driver_signature" path="signatures/assignments" :label="__('Driver Signature')" />
@@ -271,3 +264,6 @@ new class extends Component {
         </form>
     </flux:modal>
 </div>
+@push('modals')
+    <livewire:alert.notify-banner />
+@endpush

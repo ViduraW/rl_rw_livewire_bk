@@ -12,7 +12,7 @@ new class extends Component {
 
     public ?int $selectedVehicle = 1;
     public ?int $selectedDriver = 1;
-    public string $checkout_date = '';
+    public string $checkedin_date = '';
     public $out_condition_status = '';
     public $out_condition_notes = '';
     public $out_condition = '';
@@ -23,16 +23,16 @@ new class extends Component {
     public $condition_attachments;
     public $assignment;
 
-
     public function mount(VehicleAssignment $vehicleassignment)
     {
         $this->fill($vehicleassignment);
-       // dd($agreement);
-      //  $this->checkout_date = now();
+        // dd($agreement);
+        //  $this->checkedin_date = now();
     }
 
-    public function set_currrent_datetime(){
-        $this->checkout_date = now();
+    public function set_currrent_datetime()
+    {
+        $this->checkedin_date = now();
     }
 
     public function out_condition_check($value)
@@ -46,7 +46,7 @@ new class extends Component {
             $this->out_condition_notes = '';
         }
 
-        $this->out_condition = ($value === '1') ? 'Good' : $this->out_condition_notes;
+        $this->out_condition = $value === '1' ? 'Good' : $this->out_condition_notes;
     }
 
     public function updatedOutConditionNotes($value)
@@ -55,7 +55,6 @@ new class extends Component {
             $this->out_condition = $value;
         }
     }
-
 
     public $signatures = [
         'driver_signature' => null,
@@ -93,37 +92,33 @@ new class extends Component {
     public function submit()
     {
         info('Validating form data...');
-       // $this->validate();
+        // $this->validate();
 
-        // Prepare the assignment data array
-        $assignmentData = [
-            'vehicle_id' => $this->agreement->vehicle_id,
-            'driver_id' => $this->agreement->user_id,
-            'assignment_datetime' => now(),
-            'status' => 'out',
-            'issued_datetime' => $this->checkout_date,
-            'out_odometer' => $this->out_odometer ?? 0,
-            'out_fuel_tank_full' => $this->out_fuel_tank_full ?? 0,
-            'out_condition' => $this->out_condition ?? null,
-            'driver_out_signature' => $this->signatures['driver_signature'] ?? null,
-            'admin_confirm_out' => Auth::id(),
-            'confirm_out_signature' => $this->signatures['admin_signature'] ?? null,
-            'out_damage_images' => isset($this->condition_attachments) ? json_encode($this->condition_attachments): null,
-            'agreement_id' => $this->agreement->id,
-        ];
+        $condition_images_array = [];
+        if (is_array($this->condition_attachments)) {
+            foreach ($this->condition_attachments as $photo) {
+                $filename = uniqid() . '.' . $photo->getClientOriginalExtension();
+                $condition_images_array[] = $photo->storeAs('condition_attachments', $filename);
+            }
+        }
 
+        // Update the existing assignment record for check-in
+        $this->vehicleassignment->update([
+            'status' => 'in',
+            'returned_datetime' => $this->checkedin_date,
+            'in_odometer' => $this->out_odometer ?? 0,
+            'in_fuel_tank_full' => $this->out_fuel_tank_full ?? 0,
+            'in_condition' => $this->out_condition ?? null,
+            'driver_in_signature' => $this->signatures['driver_signature'] ?? null,
+            'admin_confirm_in' => auth()->id(),
+            'confirm_in_signature' => $this->signatures['admin_signature'] ?? null,
+            'in_damage_images' => !empty($condition_images_array) ? json_encode($condition_images_array) : null,
+        ]);
 
-        // Dump the data before inserting
-       // dd($assignmentData);
-        $assignment = VehicleAssignment::create($assignmentData);
+        info('Vehicle assignment checked in successfully:', $this->vehicleassignment->toArray());
 
-        $this->assignment = $assignment;
-        dd($assignment);
-        info('Agreement created successfully:', $assignment->toArray());
-       // $this->dispatch('showSuccessAlert', message: 'Note created successfully!',
-      //      assignment: $this->assignment,
-      //  );
-
+        $this->dispatch('notify', title: 'Success', message: 'Vehicle checked in successfully.', type: 'success');
+        Flux::modal('make-checkin')->close();
     }
 
     public function with(): array
@@ -132,23 +127,27 @@ new class extends Component {
             'drivers' => Vehicle::where('id', 'selectedVehicle')->get(),
         ];
     }
-
 }; ?>
 
 <div>
-
     <div class="flex h-full w-full flex-1 flex-col gap-6 rounded-xl p-2">
         <flux:separator text="Vehicle Rental Information" />
         <div class="grid auto-rows-min gap-6 lg:grid-cols-2 mt-4">
             <div>
                 <img class="h-36 max-w-lg rounded-lg"
-                    src="https://cdn-ds.com/stock/2021-Mercedes-Benz-C-Class-C-300-Premium-Pkg-Heated-Steering-Wheel-Springfield-NJ/seo/ECL11936-W1KWF8EB6MR642165/sz_273633/w_1280/h_853/0c6f19b6fe622172e604147b080c7c2a.jpg"
-                    alt="image description">
+                    src="{{ $vehicleassignment->vehicle->vehicle_image ? route('vehicle-image', $vehicleassignment->vehicle->vehicle_image) : asset('images/default-vehicle.png') }}"
+                    alt="vehicle image" />
             </div>
             <div>
-                <flux:modal.trigger name="make-checkout">
-                    {{-- <flux:button>Edit profile</flux:button> --}}
-                    <flux:button type="submit" icon="arrow-left" spinner>Check in</flux:button>
+                <flux:modal.trigger name="make-checkin">
+                    <flux:button
+                        variant="primary"
+                        :class="($vehicleassignment->status && $vehicleassignment->status === 'in') ? 'bg-amber-500 hover:bg-amber-600 text-white' : ''"
+                        icon="arrow-left"
+                        spinner
+                    >
+                        Check in
+                    </flux:button>
                 </flux:modal.trigger>
             </div>
         </div>
@@ -190,9 +189,7 @@ new class extends Component {
         </div>
     </div>
 
-
-
-    <flux:modal name="make-checkout" class="md:w-6xl max-h-5/6 sm:max-h-96 md:max-h-screen" :dismissible="false">
+    <flux:modal name="make-checkin" class="md:w-6xl max-h-5/6 sm:max-h-96 md:max-h-screen" :dismissible="false">
         <form wire:submit.prevent="submit">
             <div class="relative  space-y-6 ">
                 <div>
@@ -205,12 +202,12 @@ new class extends Component {
                 <flux:text class="pr-4"> {{ $vehicleassignment->driver->name }}</flux:text>
 
                 {{-- <span class="text-sm dark:text-gray-400">
-                    Model: {{ $checkout_date }}
+                    Model: {{ $checkedin_date }}
                 </span> --}}
 
                 <div class="flex gap-2 z-50 relative">
                     <div class="w-full">
-                        <x-datetime-picker wire:model.live="checkout_date" label="Vehicle Checkout"
+                        <x-datetime-picker wire:model.live="checkedin_date" label="Vehicle Checkout"
                             placeholder="Vehicle Checkout Datetime" class="z-50 relative"
                             popover-class="z-[9999] relative" />
                     </div>
@@ -235,10 +232,10 @@ new class extends Component {
                 </flux:select>
 
                 @if ($show_note_input)
-                <flux:textarea label="Out Condition Note" wire:model="out_condition_notes"
-                    placeholder="Enter out condition note..." />
+                    <flux:textarea label="Out Condition Note" wire:model="out_condition_notes"
+                        placeholder="Enter out condition note..." />
 
-                <flux:input type="file" wire:model="condition_attachments" label="Images" multiple />
+                    <flux:input type="file" wire:model="condition_attachments" label="Images" multiple />
                 @endif
 
 
@@ -257,3 +254,6 @@ new class extends Component {
         </form>
     </flux:modal>
 </div>
+@push('modals')
+    <livewire:alert.notify-banner />
+@endpush
