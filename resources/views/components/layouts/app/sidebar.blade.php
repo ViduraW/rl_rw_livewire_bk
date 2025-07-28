@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="light">
 
     <head>
         @include('partials.head')
@@ -40,12 +40,14 @@
                             :current="request()->routeIs('assignments.index')" wire:navigate>
                             {{ __('Available for Check-Out') }}
                         </flux:navlist.item>
-                        <flux:navlist.item icon="arrow-right-start-on-rectangle" :href="route('assignments.out-vehicles')"
+                        <flux:navlist.item icon="arrow-right-start-on-rectangle"
+                            :href="route('assignments.out-vehicles')"
                             :current="request()->routeIs('assignments.out-vehicles')" wire:navigate>
                             {{ __('Check-Out Vehicles') }}
                         </flux:navlist.item>
 
-                        <flux:navlist.item icon="arrow-left-start-on-rectangle" :href="route('assignments.in-vehicles')"
+                        <flux:navlist.item icon="arrow-left-start-on-rectangle"
+                            :href="route('assignments.in-vehicles')"
                             :current="request()->routeIs('assignments.in-vehicles')" wire:navigate>
                             {{ __('Check-In Vehicles') }}
                         </flux:navlist.item>
