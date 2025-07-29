@@ -150,7 +150,7 @@ Volt::route('vehicle/{vehicle}/edit', 'vehicles.edit-vehicle')
     ->middleware(['auth', 'verified'])
     ->name('vehicles.edit');
 
-Route::get('/test-mail', [TestController::class, 'sendTestEmail']);
+//Route::get('/test-mail', [TestController::class, 'sendTestEmail']);
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');

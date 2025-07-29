@@ -126,7 +126,7 @@ new class extends Component {
         <div class="flex justify-between items-center mb-4">
             <div class="col-span-6 sm:col-span-3">
                 <h2 class="text-xl font-semibold">Agreements</h2>
-                <p>A list of all the agreements created by users</p>
+                <p>A list of vehicle related to the agreements</p>
             </div>
 
             <div class="flex justify-between items-center mb-4">

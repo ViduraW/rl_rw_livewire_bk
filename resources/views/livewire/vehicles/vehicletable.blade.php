@@ -89,7 +89,7 @@ new class extends Component {
                                     <flux:dropdown>
                                         <flux:button icon="ellipsis-vertical" class="border-0" />
                                         <flux:menu>
-                                            <flux:menu.item icon="pencil-square" kbd="⌘E" href="">
+                                            <flux:menu.item icon="pencil-square" kbd="⌘E" href="{{ route('vehicles.edit', $vehicle) }}">
                                                 Edit</flux:menu.item>
                                             <flux:menu.item icon="trash" variant="danger" kbd="⌘⌫">Delete
                                             </flux:menu.item>

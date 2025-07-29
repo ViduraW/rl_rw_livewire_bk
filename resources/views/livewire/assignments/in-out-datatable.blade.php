@@ -28,8 +28,8 @@ new class extends Component {
         <!-- Filter Form -->
         <div class="flex justify-between items-center mb-4">
             <div class="col-span-6 sm:col-span-3">
-                <h2 class="text-xl font-semibold">Assigned Vehicles</h2>
-                <p>A list of vehicle related to the assignments</p>
+                <h2 class="text-xl font-semibold">In/Out Vehicles History</h2>
+                <p>A list of vehicle related to the check in & out</p>
             </div>
 
             <div class="flex justify-between items-center mb-4">

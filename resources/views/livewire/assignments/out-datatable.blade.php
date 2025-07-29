@@ -18,8 +18,8 @@ new class extends Component {
     {
         return [
             'assignments' => VehicleAssignment::where('id', 'like', '%' . $this->search . '%')
-            ->where('status', 'out')
-            ->paginate(10),
+                ->where('status', 'out')
+                ->paginate(10),
         ];
     }
 }; ?>
@@ -30,8 +30,8 @@ new class extends Component {
         <!-- Filter Form -->
         <div class="flex justify-between items-center mb-4">
             <div class="col-span-6 sm:col-span-3">
-                <h2 class="text-xl font-semibold">Assigned Vehicles</h2>
-                <p>A list of vehicle related to the assignments</p>
+                <h2 class="text-xl font-semibold">Checked Out Vehicles</h2>
+                <p>A list of vehicle related to the check out</p>
             </div>
 
             <div class="flex justify-between items-center mb-4">

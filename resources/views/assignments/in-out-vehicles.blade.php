@@ -1,4 +1,4 @@
-<x-layouts.app title="Users">
+<x-layouts.app title="In/Out History">
 
     <livewire:assignments.in-out-datatable />
 

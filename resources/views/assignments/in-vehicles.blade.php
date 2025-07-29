@@ -1,4 +1,4 @@
-<x-layouts.app title="Users">
+<x-layouts.app title="Checked in Vehicles">
 
     <livewire:assignments.in-datatable />
 
