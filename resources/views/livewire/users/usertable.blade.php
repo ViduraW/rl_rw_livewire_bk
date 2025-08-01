@@ -57,7 +57,6 @@ new class extends Component {
         $this->clearFilters();
     }
 
-
     public function with(): array
     {
         // return [
@@ -71,21 +70,9 @@ new class extends Component {
         return [
             'users' => User::query()
                 ->where('role', '!=', 'driver') // Always exclude drivers
-                ->when(
-                    $this->search,
-                    fn($query) =>
-                    $query->where('name', 'like', '%' . $this->search . '%')
-                )
-                ->when(
-                    !empty($selectedRoles),
-                    fn($query) =>
-                    $query->whereIn('role', $selectedRoles)
-                )
-                ->when(
-                    $this->sortField,
-                    fn($query) =>
-                    $query->orderBy($this->sortField, $this->sortDirection)
-                )
+                ->when($this->search, fn($query) => $query->where('name', 'like', '%' . $this->search . '%'))
+                ->when(!empty($selectedRoles), fn($query) => $query->whereIn('role', $selectedRoles))
+                ->when($this->sortField, fn($query) => $query->orderBy($this->sortField, $this->sortDirection))
                 ->paginate($this->rowcount),
         ];
     }
@@ -126,28 +113,28 @@ new class extends Component {
                                     Created Date
                                 </flux:menu.radio>
                             </flux:menu.radio.group>
-                            @if(isset($sortField))
-                            <flux:menu.separator />
-                            <flux:button wire:click="clearSort" icon-trailing="x-mark">Clear Sort</flux:button>
-
+                            @if (isset($sortField))
+                                <flux:menu.separator />
+                                <flux:button wire:click="clearSort" icon-trailing="x-mark">Clear Sort</flux:button>
                             @endif
                         </flux:menu.submenu>
 
                         <flux:menu.submenu heading="Filter">
                             <flux:menu.checkbox value="admin" wire:model.live="filters.admin">Admin
                             </flux:menu.checkbox>
-                            <flux:menu.checkbox value="staff" wire:model.live="filters.staff">Staff</flux:menu.checkbox>
+                            <flux:menu.checkbox value="staff" wire:model.live="filters.staff">Staff
+                            </flux:menu.checkbox>
                             <flux:menu.checkbox value="user" wire:model.live="filters.user">User</flux:menu.checkbox>
 
-                            @if(array_filter($filters))
-                            <flux:menu.separator />
-                            <flux:button wire:click="clearFilters" icon-trailing="x-mark">Clear Filter</flux:button>
+                            @if (array_filter($filters))
+                                <flux:menu.separator />
+                                <flux:button wire:click="clearFilters" icon-trailing="x-mark">Clear Filter</flux:button>
                             @endif
                             <flux:menu.separator />
                         </flux:menu.submenu>
-                        @if(isset($sortField) || array_filter($filters))
-                        <flux:menu.separator />
-                        <flux:button wire:click="clearAll" icon-trailing="x-mark">Clear All</flux:button>
+                        @if (isset($sortField) || array_filter($filters))
+                            <flux:menu.separator />
+                            <flux:button wire:click="clearAll" icon-trailing="x-mark">Clear All</flux:button>
                         @endif
                     </flux:menu>
                 </flux:dropdown>
@@ -164,16 +151,16 @@ new class extends Component {
         </div>
         <div class="flex justify-between items-center mb-4">
             <span class="p-2">
-                @if(isset($sortField))
-                sort by: {{ $sortField }}
+                @if (isset($sortField))
+                    sort by: {{ $sortField }}
                 @endif
             </span>
             <span class="p-2">
-                @if(array_filter($filters))
-                filter by:
-                @foreach(array_filter($filters) as $key => $value)
-                <span>{{ ucfirst($key) }}, </span>
-                @endforeach
+                @if (array_filter($filters))
+                    filter by:
+                    @foreach (array_filter($filters) as $key => $value)
+                        <span>{{ ucfirst($key) }}, </span>
+                    @endforeach
                 @endif
             </span>
         </div>
@@ -194,27 +181,27 @@ new class extends Component {
                 </thead>
                 <tbody>
                     @foreach ($users as $user)
-                    <tr class="hover:bg-zinc-800/5 dark:hover:bg-white/10 text-gray-900 dark:text-white">
-                        <td class="border-b border-gray-300 px-4 py-3 font-medium ">{{ $user->id }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3 ">{{ $user->name }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3 ">{{ $user->email }}</td>
-                        <td class="border-b border-gray-300 px-4 py-3">
+                        <tr class="hover:bg-zinc-800/5 dark:hover:bg-white/10 text-gray-900 dark:text-white">
+                            <td class="border-b border-gray-300 px-4 py-3 font-medium ">{{ $user->id }}</td>
+                            <td class="border-b border-gray-300 px-4 py-3 ">{{ $user->name }}</td>
+                            <td class="border-b border-gray-300 px-4 py-3 ">{{ $user->email }}</td>
+                            <td class="border-b border-gray-300 px-4 py-3">
 
-                            <div>
-                                <flux:dropdown>
-                                    <flux:button icon="ellipsis-vertical" class="border-0" />
-                                    <flux:menu>
-                                        <flux:menu.item icon="pencil-square" kbd="⌘E"
-                                            href="{{ route('users.edit', $user) }}">
-                                            Edit</flux:menu.item>
-                                        <flux:menu.item icon="trash" variant="danger" kbd="⌘⌫">Delete
-                                        </flux:menu.item>
-                                    </flux:menu>
-                                </flux:dropdown>
-                            </div>
+                                <div>
+                                    <flux:dropdown>
+                                        <flux:button icon="ellipsis-vertical" class="border-0" />
+                                        <flux:menu>
+                                            <flux:menu.item icon="pencil-square" kbd="⌘E"
+                                                href="{{ route('users.edit', $user) }}">
+                                                Edit</flux:menu.item>
+                                            <flux:menu.item icon="trash" variant="danger" kbd="⌘⌫">Delete
+                                            </flux:menu.item>
+                                        </flux:menu>
+                                    </flux:dropdown>
+                                </div>
 
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
